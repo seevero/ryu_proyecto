@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RYU PRODUCCIONES | Visual Storytelling</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-color: #050505;
+            --text-color: #f0f0f0;
+            --accent-color: #ff2a2a; /* Rojo Grabación (REC) */
+            --padding: 4vw;
+            --font-main: 'Space Grotesk', sans-serif;
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Cursor nativo oculto */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- TEXTURE OVERLAY --- */
+        .film-grain {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor {
+            width: 12px;
+            height: 12px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s var(--ease-out), height 0.3s var(--ease-out), background-color 0.3s;
+            mix-blend-mode: exclusion;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cursor-text {
+            opacity: 0;
+            font-size: 10px;
+            font-weight: 700;
+            color: black;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transform: scale(0);
+            transition: all 0.3s var(--ease-out);
+        }
+
+        /* Estados del cursor */
+        .cursor.hovered {
+            width: 60px;
+            height: 60px;
+            background-color: #fff;
+        }
+        
+        .cursor.hovered-video {
+            width: 80px;
+            height: 80px;
+            background-color: var(--accent-color);
+            mix-blend-mode: normal;
+        }
+
+        .cursor.hovered-video .cursor-text {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- HEADER --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem var(--padding);
+            position: absolute;
+            top: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rec-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            margin-left: 2rem;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        
+        nav a:hover { opacity: 1; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Fondo simulado de video oscuro */
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(5,5,5,1)),
+                url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(100%) contrast(1.2) brightness(0.6);
+            transform: scale(1.1);
+            animation: slowZoom 20s infinite alternate;
+            z-index: 1;
+        }
+
+        @keyframes slowZoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.15); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            mix-blend-mode: difference;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 12vw, 10rem);
+            line-height: 0.85;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.04em;
+            margin-bottom: 2rem;
+        }
+
+        .hero-meta {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-reel {
+            margin-top: 4rem;
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        
+        .btn-reel:hover {
+            background: white;
+            color: black;
+            border-color: white;
+        }
+
+        /* --- SERVICES (SCROLLING TEXT) --- */
+        .services-strip {
+            padding: 2rem 0;
+            border-top: 1px solid #222;
+            border-bottom: 1px solid #222;
+            overflow: hidden;
+            background: #0a0a0a;
+        }
+        
+        .scroll-text {
+            white-space: nowrap;
+            display: inline-block;
+            animation: scrollText 30s linear infinite;
+        }
+
+        .scroll-text span {
+            font-size: 2rem;
+            margin-right: 4rem;
+            text-transform: uppercase;
+            color: #444;
+            font-weight: 700;
+        }
+
+        .scroll-text span.highlight { color: var(--text-color); }
+
+        @keyframes scrollText {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- PORTFOLIO (CINEMATIC) --- */
+        .portfolio {
+            padding: 6rem var(--padding);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 4rem;
+            border-bottom: 1px solid #222;
+            padding-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 4rem;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .work-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6rem;
+        }
+
+        .project-item {
+            position: relative;
+            width: 100%;
+            transition: opacity 0.5s;
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            aspect-ratio: 16 / 9; /* Formato Cine */
+            background: #111;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+            transition: transform 0.7s var(--ease-out), opacity 0.5s;
+            filter: grayscale(80%);
+        }
+
+        .project-item:hover .video-thumbnail img {
+            transform: scale(1.05);
+            opacity: 1;
+            filter: grayscale(0%);
+        }
+
+        .project-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .project-title {
+            font-size: 2rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-cat {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .project-meta {
+            text-align: right;
+            font-family: monospace;
+            color: #444;
+            font-size: 0.8rem;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 4rem var(--padding);
+            border-top: 1px solid #222;
+            text-transform: uppercase;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .footer-grid h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .email-link {
+            font-size: 2rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="film-grain"></div>
+    
+    <div class="cursor">
+        <span class="cursor-text">Play</span>
+    </div>
+
+    <header>
+        <div class="logo interactable">
+            <div class="rec-dot"></div>
+            RYU PROD.
+        </div>
+        <nav>
+            <a href="#" class="interactable">Work</a>
+            <a href="#" class="interactable">Directors</a>
+            <a href="#" class="interactable">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <div class="hero-meta fade-in">Est. 2024 — Tokyo / Madrid</div>
+                <h1>
+                    <div style="overflow:hidden;"><span class="reveal">Visual</span></div>
+                    <div style="overflow:hidden;"><span class="reveal">Anthology</span></div>
+                </h1>
+                <a href="#" class="btn-reel interactable fade-in">Watch Showreel 2024</a>
+            </div>
+        </section>
+
+        <section class="services-strip">
+            <div class="scroll-text">
+                <span>Music Videos</span>
+                <span class="highlight">Commercials</span>
+                <span>Documentary</span>
+                <span class="highlight">Brand Content</span>
+                <span>VFX & CGI</span>
+                <span class="highlight">Color Grading</span>
+                <span>Music Videos</span>
+                <span class="highlight">Commercials</span>
+                <span>Documentary</span>
+                <span class="highlight">Brand Content</span>
+            </div>
+        </section>
+
+        <section class="portfolio">
+            <div class="section-header">
+                <h2>Selected<br>Works</h2>
+                <p style="color: #666; max-width: 300px;">
+                    Creamos narrativas visuales para artistas que rompen esquemas y marcas que buscan impacto.
+                </p>
+            </div>
+
+            <div class="work-grid">
+                <article class="project-item">
+                    <div class="video-thumbnail video-hover">
+                        <img src="https://images.unsplash.com/photo-1533577116850-9cc66cad8a9b?q=80&w=2000&auto=format&fit=crop" alt="Concert Light">
+                    </div>
+                    <div class="project-info">
+                        <div>
+                            <h3 class="project-title">Neon Nights</h3>
+                            <p class="project-cat">Music Video — The Weeknd (Concept)</p>
+                        </div>
+                        <div class="project-meta">
+                            DIR: A. Kurosawa<br>
+                            CAM: Arri Alexa
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-item">
+                    <div class="video-thumbnail video-hover">
+                        <img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?q=80&w=2000&auto=format&fit=crop" alt="Tokyo City">
+                    </div>
+                    <div class="project-info">
+                        <div>
+                            <h3 class="project-title">Urban Flow</h3>
+                            <p class="project-cat">Commercial — Nike Japan</p>
+                        </div>
+                        <div class="project-meta">
+                            DIR: Ryu Team<br>
+                            COL: DaVinci Resolve
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-item">
+                    <div class="video-thumbnail video-hover">
+                        <img src="https://images.unsplash.com/photo-1596700877903-5e921503923d?q=80&w=2000&auto=format&fit=crop" alt="Fashion Editorial">
+                    </div>
+                    <div class="project-info">
+                        <div>
+                            <h3 class="project-title">Silence</h3>
+                            <p class="project-cat">Fashion Film — Vogue</p>
+                        </div>
+                        <div class="project-meta">
+                            DIR: Sofia M.<br>
+                            FORMAT: 16mm Film
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h2>Let's Film.</h2>
+                <a href="mailto:hola@ryu.prod" class="email-link interactable">hola@ryu.prod</a>
+            </div>
+            <div style="align-self: end; text-align: right; color: #666;">
+                <p>Madrid, Spain</p>
+                <p>+34 912 345 678</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- CUSTOM CURSOR LOGIC ---
+        const cursor = document.querySelector('.cursor');
+        const interactables = document.querySelectorAll('.interactable');
+        const videoHovers = document.querySelectorAll('.video-hover');
+
+        // Mover cursor
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Hover en enlaces normales
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+        });
+
+        // Hover específico para Video (Efecto "PLAY")
+        videoHovers.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovered-video'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovered-video'));
+        });
+
+        // --- ANIMACIONES DE TEXTO (REVEAL) ---
+        window.addEventListener('load', () => {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach((span, index) => {
+                span.style.display = 'block';
+                span.style.transform = 'translateY(100%)';
+                span.style.transition = 'transform 1s cubic-bezier(0.23, 1, 0.32, 1)';
+                
+                setTimeout(() => {
+                    span.style.transform = 'translateY(0)';
+                }, 300 * (index + 1));
+            });
+
+            document.querySelectorAll('.fade-in').forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 1s ease';
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                }, 800 + (index * 200));
+            });
+        });
+    </script>
+</body>
+</html>
